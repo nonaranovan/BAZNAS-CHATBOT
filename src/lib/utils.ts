@@ -1,3 +1,1 @@
-export function InitUtils() {
-
-}
+export { cn } from "cn"
