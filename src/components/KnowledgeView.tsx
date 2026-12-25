@@ -51,11 +51,11 @@ export function KnowledgeView({
     };
   }, [initialDocId]);
 
-  useEffect(() => {
-    if (initialDocId && documents.some((d) => d.id === initialDocId)) {
-      setSelectedId(initialDocId);
-    }
-  }, [initialDocId, documents]);
+  const resolvedSelectedId = useMemo(() => {
+    if (initialDocId && documents.some((d) => d.id === initialDocId)) return initialDocId;
+    if (selectedId && documents.some((d) => d.id === selectedId)) return selectedId;
+    return documents[0]?.id ?? '';
+  }, [initialDocId, documents, selectedId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -77,7 +77,7 @@ export function KnowledgeView({
   }, [documents, query, category]);
 
   const activeDoc =
-    filtered.find((d) => d.id === selectedId) ?? filtered[0] ?? null;
+    filtered.find((d) => d.id === resolvedSelectedId) ?? filtered[0] ?? null;
 
   return (
     <div className="h-full overflow-y-auto">
@@ -245,4 +245,6 @@ export function KnowledgeView({
     </div>
   );
 }
+
+
 

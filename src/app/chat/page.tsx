@@ -1,3 +1,2 @@
-export function InitChatPage() {
-
-}
+﻿import { redirect } from "next/navigation";
+export default function Page() { redirect("/"); }

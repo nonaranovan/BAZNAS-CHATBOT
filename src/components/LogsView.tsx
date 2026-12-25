@@ -32,7 +32,8 @@ export function LogsView({ refreshToken, onStartChat }: LogsViewProps) {
   }
 
   useEffect(() => {
-    fetchLogs();
+    const id = setTimeout(() => { void fetchLogs(); }, 0);
+    return () => clearTimeout(id);
   }, [refreshToken]);
 
   async function handleClearAll() {
@@ -330,4 +331,5 @@ function MetricBlock({ label, value, detail, isText = false }: MetricBlockProps)
     </div>
   );
 }
+
 

@@ -51,10 +51,12 @@ export function PaymentModal({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isOpen && initialData) {
+    if (!isOpen || !initialData) return;
+    const id = setTimeout(() => {
       setCategory(initialData.zakatTypeLabel || 'Zakat Penghasilan');
       setAmount(initialData.amount > 0 ? Math.round(initialData.amount) : 300_000);
-    }
+    }, 0);
+    return () => clearTimeout(id);
   }, [isOpen, initialData]);
 
   if (!isOpen) return null;
@@ -325,4 +327,5 @@ function QrisGraphic() {
     </svg>
   );
 }
+
 
