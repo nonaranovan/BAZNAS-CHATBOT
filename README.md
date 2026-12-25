@@ -14,23 +14,34 @@ Frontend Next.js + shadcn/ui, backend FastAPI + Ollama (lokal) + ChromaDB + SQLi
 
 ## Jalankan (dev)
 
-### 1) Backend (FastAPI)
+### Persiapan sekali saja
 ```powershell
+# Backend: venv + dependensi + env + ingest ke Chroma
 cd backend
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 Copy-Item .env.example .env
 $env:PYTHONPATH='.'
 .\.venv\Scripts\python -m scripts.ingest
-.\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+cd ..
+
+# Frontend
+npm.cmd install
 ```
 
-### 2) Frontend (Next.js)
+### Satu perintah untuk keduanya (direkomendasikan)
 ```powershell
-npm install
-npm run dev
+npm.cmd run dev
 ```
+Perintah ini menjalankan **backend FastAPI di `:8000`** dan **frontend Next.js di `:3000`** sekaligus lewat `scripts/dev.mjs` (Ctrl+C mematikan keduanya).
+
 Buka http://localhost:3000. Next.js mem-proxy `/api/*` ke `http://127.0.0.1:8000` (override lewat `BACKEND_URL`).
+
+### Alternatif terpisah (jika perlu)
+```powershell
+npm.cmd run dev:api   # terminal 1: FastAPI :8000
+npm.cmd run dev:web   # terminal 2: Next.js :3000
+```
 
 ## Test
 ```powershell
