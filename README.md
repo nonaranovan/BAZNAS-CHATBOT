@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# BAZNAS AI Assistant (`baznas-chatbot`)
 
-## Getting Started
+Aplikasi asisten digital BAZNAS Kota Makassar berdasarkan `../prd.md`.
+Frontend Next.js + shadcn/ui, backend FastAPI + Ollama (lokal) + ChromaDB + SQLite/PostgreSQL.
 
-First, run the development server:
+## Status implementasi
+- **Frontend**: landing, chat (SSE), kalkulator, basis pengetahuan, monitoring log anonim, modal pembayaran — sudah di-wire ke backend lewat rewrite `/api/*`.
+- **Backend**:
+  - Mesin zakat deterministik (`backend/app/tools/zakatEngine.py`) + `POST /api/calculate`.
+  - Basis pengetahuan + RAG hibrida ChromaDB/keyword (`backend/app/services/ragService.py`) + `GET /api/knowledge`.
+  - Ingest ke Chroma lokal: `backend/scripts/ingest.py`.
+  - Log anonim tersanitasi PII di SQLite (`backend/app/services/logStore.py`) + `GET/DELETE /api/logs`, `POST /api/logs/feedback`.
+  - `POST /api/chat` (SSE): **placeholder jujur** — LLM/Ollama belum diaktifkan (Ollama belum terpasang di mesin dev). RAG & tool zakat sudah siap disambungkan pada Fase 4.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Jalankan (dev)
+
+### 1) Backend (FastAPI)
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+Copy-Item .env.example .env
+$env:PYTHONPATH='.'
+.\.venv\Scripts\python -m scripts.ingest
+.\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2) Frontend (Next.js)
+```powershell
+npm install
+npm run dev
+```
+Buka http://localhost:3000. Next.js mem-proxy `/api/*` ke `http://127.0.0.1:8000` (override lewat `BACKEND_URL`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Test
+```powershell
+cd backend
+$env:PYTHONPATH='.'
+.\.venv\Scripts\python -m pytest -q
+```
