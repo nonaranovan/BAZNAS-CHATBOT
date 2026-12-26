@@ -1,22 +1,17 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Activity, BookOpen, Calculator, Home as HomeIcon, Menu, MessageCircle, MessageSquare, PanelLeftClose, Plus, Trash2, X } from "lucide-react";
-import type { ChatMessage, ChatThread, PaymentSheetData } from "@/types";
+import { Calculator, Home as HomeIcon, Menu, MessageCircle, MessageSquare, PanelLeftClose, Plus, Trash2, X } from "lucide-react";
+import type { ChatMessage, ChatThread } from "@/types";
 import { BrandMark } from "@/components/BrandMark";
 import { CalculatorView } from "@/components/CalculatorView";
 import { ChatView } from "@/components/ChatView";
-import { KnowledgeView } from "@/components/KnowledgeView";
 import { LandingView } from "@/components/LandingView";
-import { LogsView } from "@/components/LogsView";
-import { PaymentModal } from "@/components/PaymentModal";
 
-type AppView = "landing" | "chat" | "calculator" | "knowledge" | "logs";
+type AppView = "landing" | "chat" | "calculator";
 
 const UTILITY_NAV: Array<{ id: Exclude<AppView, "landing" | "chat">; label: string; pageTitle: string; icon: typeof Calculator; }> = [
   { id: "calculator", label: "Kalkulator Zakat", pageTitle: "Kalkulator Zakat", icon: Calculator },
-  { id: "knowledge", label: "Basis Pengetahuan", pageTitle: "Basis Pengetahuan", icon: BookOpen },
-  { id: "logs", label: "Log Anonim", pageTitle: "Log Anonim", icon: Activity },
 ];
 
 const THREADS_STORAGE_KEY = "baznas_ai_threads_v1";
@@ -41,10 +36,6 @@ export default function Home() {
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState("");
-  const [logRefreshToken, setLogRefreshToken] = useState(0);
-  const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [paymentData, setPaymentData] = useState<PaymentSheetData | null>(null);
 
   const threadsRef = useRef<ChatThread[]>(threads);
   useEffect(() => { threadsRef.current = threads; try { localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(threads.slice(0, 24))); } catch {} }, [threads]);
@@ -75,7 +66,7 @@ export default function Home() {
       setThreads((prev) => prev.map((t) => t.id === targetThreadId ? { ...t, updatedAt: nowIso, messages: [...t.messages, userMsg] } : t).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
     }
 
-    setActiveView("chat"); setMobileMenuOpen(false); setIsChatLoading(true); setLoadingStage("Mencari rujukan di dokumen resmi BAZNAS Makassar...");
+    setActiveView("chat"); setMobileMenuOpen(false); setIsChatLoading(true); setLoadingStage("Menyiapkan jawaban...");
     const appendAssistantMessage = (assistantMsg: ChatMessage) => {
       setThreads((prev) => prev.map((t) => t.id === targetThreadId ? { ...t, updatedAt: assistantMsg.timestamp, messages: [...t.messages, assistantMsg] } : t));
     };
@@ -101,8 +92,7 @@ export default function Home() {
           if (eventName === "stage") { setLoadingStage(payload.label || "Memproses..."); }
           else if (eventName === "result") {
             receivedResult = true;
-            appendAssistantMessage({ id: `asst-${Date.now()}`, role: "assistant", content: payload.reply, timestamp: new Date().toISOString(), citations: payload.citations, zakatResult: payload.zakatResult ?? undefined, handoff: payload.handoff ?? undefined, outOfScope: payload.outOfScope, topic: payload.topic, logId: payload.logId, feedback: null });
-            setLogRefreshToken((n) => n + 1);
+            appendAssistantMessage({ id: `asst-${Date.now()}`, role: "assistant", content: payload.reply, timestamp: new Date().toISOString(), citations: payload.citations, zakatResult: payload.zakatResult ?? undefined, handoff: payload.handoff ?? undefined, outOfScope: payload.outOfScope, topic: payload.topic });
           } else if (eventName === "error") { throw new Error(payload.error || "Terjadi gangguan pada layanan AI."); }
         }
       }
@@ -113,19 +103,8 @@ export default function Home() {
     } finally { setIsChatLoading(false); setLoadingStage(""); }
   }, [activeThreadId]);
 
-  async function handleFeedback(messageId: string, logId: string, feedback: "up" | "down") {
-    setThreads((prev) => prev.map((t) => t.id === activeThreadId ? { ...t, messages: t.messages.map((m) => m.id === messageId ? { ...m, feedback } : m) } : t));
-    try { await fetch("/api/logs/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ logId, feedback }) }); setLogRefreshToken((n) => n + 1); } catch {}
-  }
-
-  function handleOpenPayment(data?: PaymentSheetData) { setPaymentData(data ?? { zakatTypeLabel: "Zakat Penghasilan", amount: 300000 }); setPaymentModalOpen(true); }
-  function handleOpenDocument(docId: string) { setFocusedDocId(docId); setActiveView("knowledge"); }
-
   if (activeView === "landing") {
-    return (<>
-      <LandingView onStartChatWithPrompt={(text) => sendMessage(text)} onNavigate={(view) => setActiveView(view === "chat" ? "chat" : view)} onOpenPayment={handleOpenPayment} />
-      <PaymentModal isOpen={paymentModalOpen} initialData={paymentData} onClose={() => setPaymentModalOpen(false)} />
-    </>);
+    return (<LandingView onStartChatWithPrompt={(text) => sendMessage(text)} onNavigate={(view) => setActiveView(view === "chat" ? "chat" : view)} />);
   }
 
   const activeTitle = activeView === "chat" ? (activeThread?.title || "Asisten BAZNAS") : (UTILITY_NAV.find((n) => n.id === activeView)?.pageTitle || "BAZNAS AI Assistant");
@@ -175,17 +154,12 @@ export default function Home() {
             <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Buka menu" className="rounded-full p-2 text-[#4E5D55] hover:bg-[#EEF3F0] lg:hidden"><Menu className="h-5 w-5" /></button>
             <div className="min-w-0"><h1 className="truncate font-display text-[15.5px] font-semibold text-[#17211C]">{activeTitle}</h1>{activeView === "chat" && <p className="hidden text-[11.5px] text-[#6E7D75] sm:block">BAZNAS Kota Makassar</p>}</div>
           </div>
-          <button type="button" onClick={() => handleOpenPayment()} className="rounded-full bg-[#0D5C3B] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#09442B] whitespace-nowrap shrink-0">Bayar Zakat</button>
         </header>
         <main className="min-h-0 flex-1 overflow-hidden">
-          {activeView === "chat" && <ChatView messages={activeMessages} isLoading={isChatLoading} loadingStage={loadingStage} onSendMessage={sendMessage} onFeedback={handleFeedback} onOpenPayment={handleOpenPayment} onOpenCalculator={() => setActiveView("calculator")} onOpenDocument={handleOpenDocument} />}
-          {activeView === "calculator" && <CalculatorView onPay={handleOpenPayment} onAskAssistant={sendMessage} />}
-          {activeView === "knowledge" && <KnowledgeView initialDocId={focusedDocId} onAskAboutDoc={sendMessage} />}
-          {activeView === "logs" && <LogsView refreshToken={logRefreshToken} onStartChat={handleNewChat} />}
+          {activeView === "chat" && <ChatView messages={activeMessages} isLoading={isChatLoading} loadingStage={loadingStage} onSendMessage={sendMessage} onOpenCalculator={() => setActiveView("calculator")} />}
+          {activeView === "calculator" && <CalculatorView onAskAssistant={sendMessage} />}
         </main>
       </div>
-
-      <PaymentModal isOpen={paymentModalOpen} initialData={paymentData} onClose={() => setPaymentModalOpen(false)} />
     </div>
   );
 }

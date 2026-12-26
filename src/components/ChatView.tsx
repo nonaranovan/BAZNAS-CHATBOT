@@ -10,15 +10,12 @@ import {
   FileCheck2,
   GraduationCap,
   Scale,
-  ThumbsDown,
-  ThumbsUp,
   Wallet,
   X,
 } from 'lucide-react';
 import type {
   ChatMessage,
   Citation,
-  PaymentSheetData,
 } from '@/types';
 import { BrandMark } from '@/components/BrandMark';
 import { HandoffCard } from '@/components/HandoffCard';
@@ -30,10 +27,7 @@ interface ChatViewProps {
   isLoading: boolean;
   loadingStage: string;
   onSendMessage: (text: string) => void;
-  onFeedback: (messageId: string, logId: string, feedback: 'up' | 'down') => void;
-  onOpenPayment: (data?: PaymentSheetData) => void;
   onOpenCalculator: () => void;
-  onOpenDocument: (docId: string) => void;
 }
 
 const STARTER_PROMPTS = [
@@ -74,10 +68,7 @@ export function ChatView({
   isLoading,
   loadingStage,
   onSendMessage,
-  onFeedback,
-  onOpenPayment,
   onOpenCalculator,
-  onOpenDocument,
 }: ChatViewProps) {
   const [input, setInput] = useState('');
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
@@ -136,7 +127,7 @@ export function ChatView({
             <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center px-6 py-10">
               <div className="mb-10">
                 <h2 className="baznas-gradient-text font-display text-[clamp(2rem,3.6vw,2.8rem)] font-semibold leading-[1.16] tracking-[-0.02em]">
-                  Assalamuâ€™alaikum, Sahabat Zakat
+                  Assalamu'alaikum, Sahabat Zakat
                 </h2>
                 <p className="mt-2 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] font-medium leading-[1.28] text-[#7D8C84]">
                   Ada yang bisa dibantu hari ini?
@@ -199,10 +190,7 @@ export function ChatView({
 
                       {/* Deterministic Zakat Calculation Result */}
                       {msg.zakatResult && (
-                        <ZakatResultCard
-                          result={msg.zakatResult}
-                          onPay={onOpenPayment}
-                        />
+                        <ZakatResultCard result={msg.zakatResult} />
                       )}
 
                       {/* Human Handoff */}
@@ -237,39 +225,9 @@ export function ChatView({
                         </div>
                       )}
 
-                      {/* Subtle Gemini-like action bar (copy + thumbs up/down) */}
+                      {/* Subtle Gemini-like action bar (copy) */}
                       {!msg.isError && (
                         <div className="mt-2.5 flex items-center gap-1">
-                          {msg.logId && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => onFeedback(msg.id, msg.logId!, 'up')}
-                                aria-label="Jawaban membantu"
-                                title="Jawaban membantu"
-                                className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-                                  msg.feedback === 'up'
-                                    ? 'bg-[#E6F1EA] text-[#0D5C3B]'
-                                    : 'text-[#6E7D75] hover:bg-[#EFF3F0] hover:text-[#17211C]'
-                                }`}
-                              >
-                                <ThumbsUp className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onFeedback(msg.id, msg.logId!, 'down')}
-                                aria-label="Jawaban kurang sesuai"
-                                title="Jawaban kurang sesuai"
-                                className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-                                  msg.feedback === 'down'
-                                    ? 'bg-[#FBEFED] text-[#9A3429]'
-                                    : 'text-[#6E7D75] hover:bg-[#EFF3F0] hover:text-[#17211C]'
-                                }`}
-                              >
-                                <ThumbsDown className="h-3.5 w-3.5" />
-                              </button>
-                            </>
-                          )}
                           <button
                             type="button"
                             onClick={() => handleCopyAnswer(msg.id, msg.content)}
@@ -283,11 +241,6 @@ export function ChatView({
                               <Copy className="h-3.5 w-3.5" />
                             )}
                           </button>
-                          {msg.feedback && (
-                            <span className="ml-1 text-[12px] text-[#6E7D75]">
-                              Terima kasih atas masukannya.
-                            </span>
-                          )}
                         </div>
                       )}
                     </div>
@@ -361,14 +314,6 @@ export function ChatView({
                     <Calculator className="h-3.5 w-3.5 text-[#0D5C3B]" />
                     <span>Kalkulator</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenPayment()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F6F3] px-3 py-1.5 text-[12.5px] font-medium text-[#2F4338] transition-colors hover:bg-[#E4EFE8] hover:text-[#0D5C3B] whitespace-nowrap shrink-0"
-                  >
-                    <Wallet className="h-3.5 w-3.5 text-[#0D5C3B]" />
-                    <span>Bayar</span>
-                  </button>
                 </div>
 
                 <button
@@ -418,22 +363,9 @@ export function ChatView({
             <div className="mt-4 rounded-2xl bg-[#F4F7F5] p-4 text-[13.5px] leading-relaxed text-[#24302A]">
               {activeCitation.excerpt}
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onOpenDocument(activeCitation.docId);
-                setActiveCitation(null);
-              }}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4DFD8] bg-white px-4 py-2 text-[13px] font-medium text-[#17211C] transition-colors hover:bg-[#F2F6F3]"
-            >
-              <BookOpen className="h-4 w-4 text-[#0D5C3B]" />
-              <span>Buka Dokumen Lengkap</span>
-            </button>
           </div>
         </aside>
       )}
     </div>
   );
 }
-

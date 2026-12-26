@@ -1,17 +1,15 @@
 ﻿import { useState } from 'react';
-import { ArrowUpRight, Check, CheckCircle2, Copy, Info } from 'lucide-react';
-import type { PaymentSheetData, ZakatResult } from '@/types';
+import { Check, CheckCircle2, Copy, Info } from 'lucide-react';
+import type { ZakatResult } from '@/types';
 import { formatRupiah } from '@/utils/format';
 
 interface ZakatResultCardProps {
   result: ZakatResult;
-  onPay: (data: PaymentSheetData) => void;
   compact?: boolean;
 }
 
 export function ZakatResultCard({
   result,
-  onPay,
   compact = false,
 }: ZakatResultCardProps) {
   const [copied, setCopied] = useState(false);
@@ -166,27 +164,6 @@ export function ZakatResultCard({
               <span>Salin Rincian</span>
             </>
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            onPay({
-              zakatTypeLabel: result.isWajibZakat
-                ? result.title
-                : 'Infaq / Sedekah',
-              amount: result.isWajibZakat ? result.totalZakat : 50_000,
-              note: result.isWajibZakat
-                ? result.statusLabel
-                : 'Belum mencapai nisab â€” dialihkan ke opsi infaq/sedekah sukarela.',
-            })
-          }
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0D5C3B] px-5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#09442B] whitespace-nowrap shrink-0"
-        >
-          <span>
-            {result.isWajibZakat ? 'Bayar Sekarang' : 'Tunaikan Infaq'}
-          </span>
-          <ArrowUpRight className="h-4 w-4" />
         </button>
       </div>
     </div>

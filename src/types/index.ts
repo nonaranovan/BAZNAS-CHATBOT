@@ -51,26 +51,6 @@ export interface Citation {
   score: number;
 }
 
-export interface KnowledgeChunk {
-  id: string;
-  section: string;
-  page: number;
-  content: string;
-  keywords: string[];
-}
-
-export interface KnowledgeDocument {
-  id: string;
-  code: string;
-  title: string;
-  category: 'Program' | 'Layanan & SOP' | 'Fatwa & Zakat' | 'Pembayaran' | 'FAQ';
-  summary: string;
-  pages: number;
-  updatedAt: string;
-  authority: string;
-  chunks: KnowledgeChunk[];
-}
-
 export interface HandoffInfo {
   reason: string;
   category: string;
@@ -91,8 +71,6 @@ export interface ChatMessage {
   handoff?: HandoffInfo;
   outOfScope?: boolean;
   topic?: string;
-  logId?: string;
-  feedback?: 'up' | 'down' | null;
   isError?: boolean;
 }
 
@@ -101,33 +79,5 @@ export interface ChatThread {
   title: string;
   updatedAt: string;
   messages: ChatMessage[];
-}
-
-export interface ConversationLogEntry {
-  id: string;
-  timestamp: string;
-  topic: string;
-  module: 'RAG' | 'Kalkulator' | 'Eskalasi' | 'Guardrail';
-  sanitizedPrompt: string;
-  resolvedAutonomously: boolean;
-  feedback: 'up' | 'down' | null;
-  referenceCount: number;
-  source: 'live' | 'contoh';
-}
-
-export interface LogSummaryStats {
-  totalConversations: number;
-  autonomousRate: number;
-  positiveSatisfactionRate: number;
-  feedbackCount: number;
-  topTopic: string;
-  topicDistribution: Array<{ topic: string; count: number }>;
-  moduleDistribution: Array<{ module: string; count: number }>;
-}
-
-export interface PaymentSheetData {
-  zakatTypeLabel: string;
-  amount: number;
-  note?: string;
 }
 

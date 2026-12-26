@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MessageSquare } from 'lucide-react';
-import type { PaymentSheetData, ZakatResult, ZakatType } from '@/types';
+import type { ZakatResult, ZakatType } from '@/types';
 import {
   formatRupiah,
   formatThousands,
@@ -11,7 +11,6 @@ import {
 import { ZakatResultCard } from '@/components/ZakatResultCard';
 
 interface CalculatorViewProps {
-  onPay: (data: PaymentSheetData) => void;
   onAskAssistant: (prompt: string) => void;
 }
 
@@ -24,7 +23,6 @@ const CALCULATOR_TABS: Array<{ id: ZakatType; label: string }> = [
 ];
 
 export function CalculatorView({
-  onPay,
   onAskAssistant,
 }: CalculatorViewProps) {
   const [activeType, setActiveType] = useState<ZakatType>('penghasilan');
@@ -418,7 +416,7 @@ export function CalculatorView({
           <div className="lg:col-span-6">
             <div className="sticky top-6">
               {result ? (
-                <ZakatResultCard result={result} onPay={onPay} />
+                <ZakatResultCard result={result} />
               ) : (
                 <div className="rounded-xl border border-[#DCE2DE] bg-white p-8 text-center text-[14px] text-[#526059]">
                   {isCalculating ? 'Menghitungâ€¦' : 'Masukkan nominal untuk melihat hasil perhitungan.'}
