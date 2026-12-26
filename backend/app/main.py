@@ -6,20 +6,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.services.logStore import seed_sample_logs_if_empty
+from app.core.runtimeDb import init_db
 from app.api.v1.calc import router as calc_router
 from app.api.v1.chat import router as chat_router
-from app.api.v1.knowledge import router as knowledge_router
-from app.api.v1.logs import router as logs_router
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     try:
-        seed_sample_logs_if_empty()
-    except Exception:
-        # DB belum siap / non-SQLite: log tetap bisa diakses kosong
-        pass
+        init_db()
+    except Exception as exc:
+        # Guest tetap dapat memakai kalkulator/chat bila DB belum siap;
+        # fitur akun dan outbox menunggu DB operasional.
+        print(f"[runtimeDb] inisialisasi gagal: {exc}")
     yield
 
 
@@ -41,8 +40,6 @@ def create_app() -> FastAPI:
     api = settings.api_prefix.rstrip("/")
     app.include_router(calc_router, prefix=api, tags=["calc"])
     app.include_router(chat_router, prefix=api, tags=["chat"])
-    app.include_router(knowledge_router, prefix=api, tags=["knowledge"])
-    app.include_router(logs_router, prefix=api, tags=["logs"])
     return app
 
 
