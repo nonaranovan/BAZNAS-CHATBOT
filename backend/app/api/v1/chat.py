@@ -20,7 +20,8 @@ def _sse(event: str, data: dict) -> str:
 async def chat(req: ChatRequest):
     def gen():
         # Fase 4 (LLM/Ollama) ditunda sesuai keputusan 1b.
-        # RAG, mesin zakat, dan log anonim sudah siap dipakai saat LLM aktif.
+        # Basis pengetahuan dan log anonim sudah dikeluarkan dari Runtime
+        # (lihat arsip-runtime) dan akan digantikan layanan Core/CRM.
         if len(req.message.strip()) > MAX_MESSAGE_LENGTH:
             yield _sse("error", {"error": "Pertanyaan terlalu panjang (maksimal 1000 karakter)."})
             return
@@ -30,7 +31,7 @@ async def chat(req: ChatRequest):
             {
                 "error": (
                     "Layanan chat AI belum dikonfigurasi (Ollama/LLM belum aktif). "
-                    "Basis Pengetahuan dan Kalkulator Zakat sudah dapat digunakan."
+                    "Kalkulator Zakat tetap dapat digunakan."
                 )
             },
         )

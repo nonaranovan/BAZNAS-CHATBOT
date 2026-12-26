@@ -9,7 +9,3 @@ class ChatHistoryItem(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1)
     history: List[ChatHistoryItem] = Field(default_factory=list)
-
-class FeedbackRequest(BaseModel):
-    logId: str
-    feedback: Literal["up", "down"]
