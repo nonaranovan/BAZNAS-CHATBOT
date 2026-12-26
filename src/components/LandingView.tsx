@@ -88,7 +88,7 @@ export function LandingView({
           </p>
 
           <h1 className="baznas-gradient-text font-display text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.12] tracking-[-0.025em]">
-            Assalamu'alaikum.
+            Assalamu&apos;alaikum.
             <br />
             Ada yang bisa dibantu hari ini?
           </h1>

@@ -127,7 +127,7 @@ export function ChatView({
             <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center px-6 py-10">
               <div className="mb-10">
                 <h2 className="baznas-gradient-text font-display text-[clamp(2rem,3.6vw,2.8rem)] font-semibold leading-[1.16] tracking-[-0.02em]">
-                  Assalamu'alaikum, Sahabat Zakat
+                  Assalamu&apos;alaikum, Sahabat Zakat
                 </h2>
                 <p className="mt-2 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] font-medium leading-[1.28] text-[#7D8C84]">
                   Ada yang bisa dibantu hari ini?
