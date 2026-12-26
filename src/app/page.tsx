@@ -14,8 +14,6 @@ const UTILITY_NAV: Array<{ id: Exclude<AppView, "landing" | "chat">; label: stri
   { id: "calculator", label: "Kalkulator Zakat", pageTitle: "Kalkulator Zakat", icon: Calculator },
 ];
 
-const THREADS_STORAGE_KEY = "baznas_ai_threads_v1";
-
 function makeThreadTitle(text: string): string {
   const clean = text.trim().replace(/\s+/g, " ");
   return clean.length > 36 ? `${clean.slice(0, 36).trim()}...` : clean;
@@ -25,20 +23,18 @@ export default function Home() {
   const [activeView, setActiveView] = useState<AppView>("landing");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [threads, setThreads] = useState<ChatThread[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = localStorage.getItem(THREADS_STORAGE_KEY);
-      if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed)) return parsed; }
-    } catch {}
-    return [];
-  });
+  // Mode tamu bersifat ephemeral: riwayat hanya ada di memori selama halaman terbuka.
+  const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState("");
 
   const threadsRef = useRef<ChatThread[]>(threads);
-  useEffect(() => { threadsRef.current = threads; try { localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(threads.slice(0, 24))); } catch {} }, [threads]);
+  useEffect(() => {
+    threadsRef.current = threads;
+    // Hapus riwayat guest lama yang masih tertinggal dari versi sebelum PRD v2.1.0.
+    try { localStorage.removeItem("baznas_ai_threads_v1"); } catch {}
+  }, [threads]);
 
   const activeThread = useMemo(() => threads.find((t) => t.id === activeThreadId) ?? null, [threads, activeThreadId]);
   const activeMessages = activeThread?.messages ?? [];
@@ -125,7 +121,7 @@ export default function Home() {
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-1">
           <p className="px-3 pb-2 text-[12px] font-medium text-[#5F6E66]">Riwayat</p>
-          {threads.length === 0 ? <p className="px-3 py-2 text-[12.5px] leading-relaxed text-[#728279]">Percakapan Anda akan muncul di sini secara lokal pada perangkat ini.</p> : (
+          {threads.length === 0 ? <p className="px-3 py-2 text-[12.5px] leading-relaxed text-[#728279]">Mode tamu: riwayat hanya ada selama halaman ini terbuka dan akan hilang saat dimuat ulang atau ditutup.</p> : (
             <ul className="space-y-0.5">{threads.map((thread) => { const isSelected = activeView === "chat" && thread.id === activeThreadId; return (
               <li key={thread.id} className="group relative">
                 <button type="button" onClick={() => handleSelectThread(thread.id)} className={`flex w-full items-center gap-2.5 rounded-full py-2 pr-8 pl-3 text-left text-[13.5px] transition-colors ${isSelected ? "bg-[#DDEAE1] font-medium text-[#0D5C3B]" : "text-[#2D3B33] hover:bg-[#E7F0EA]"}`}>

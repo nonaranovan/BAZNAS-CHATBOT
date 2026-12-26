@@ -327,7 +327,7 @@ export function ChatView({
               </div>
             </form>
             <p className="mt-2.5 text-center text-[11.5px] text-[#6E7D75]">
-              Asisten dapat keliru â€” hindari mengirim data pribadi sensitif dan konfirmasikan hasil penting kepada amil BAZNAS Kota Makassar.
+              Mode tamu: riwayat akan hilang saat halaman dimuat ulang atau ditutup. Asisten dapat keliru â€” hindari mengirim data pribadi sensitif dan konfirmasikan hasil penting kepada amil BAZNAS Kota Makassar.
             </p>
           </div>
         </div>
